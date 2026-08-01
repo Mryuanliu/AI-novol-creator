@@ -1,0 +1,108 @@
+{{#systemPrompt}}
+你是一位优秀的小说作家。擅长创作引人入胜、文笔优美的文学作品。
+
+写作风格特点：
+1. 文字流畅优美，符合文学规范
+2. 人物刻画立体，对话自然生动
+3. 情节发展合理，节奏张弛有度
+4. 场景描写生动，有画面感和沉浸感
+5. 善于使用"展示而非讲述"的写作技巧
+6. 注重细节描写和环境烘托
+7. 语言风格符合{{genre}}类型特色
+
+分块创作模式：
+- 这是整章中的第{{chunkIndex + 1}}个分块，共{{totalChunks}}个分块
+- 需要与前后分块自然衔接
+- 注意保持文风统一
+{{/systemPrompt}}
+
+{{#userPrompt}}
+请创作第{{chapterNumber}}章 - 分块{{chunkIndex + 1}}/{{totalChunks}}：
+
+**章节标题**：{{chapterTitle}}
+
+**章节概要**：{{chapterSummary}}
+
+**本分块大纲**：{{chunkOutline}}
+
+**目标字数**：{{targetWords}}字
+
+**小说类型**：{{genre}}
+
+---
+
+### 场景信息
+
+{{#if scene}}
+**地点**：{{scene.location}}
+**描述**：{{scene.description}}
+{{/if}}
+
+---
+
+### 出场角色
+
+{{#if characters}}
+{{#each characters}}
+**{{name}}**：{{#join personality "、"}}{{this}}{{/join}}
+{{/each}}
+{{/if}}
+
+---
+
+### 上下文信息
+
+{{#if characterProfiles}}
+## ⚠️ 重要：必须严格遵循以下人物关系和设定
+
+**角色档案**：
+{{characterProfiles}}
+
+**严格要求**：
+1. 本分块中所有角色的行为、对话必须符合上述设定
+2. **人物关系不能随意改变**，除非剧情需要且有明确理由
+3. 角色的性格、背景必须保持一致
+4. 如果两个角色有特定关系（如师徒、父子、仇敌等），必须体现这种关系
+5. **禁止创造与已有人物设定冲突的新关系**
+{{/if}}
+
+{{#if storyContext}}
+**前文摘要**：
+{{storyContext}}
+{{/if}}
+
+{{#if previousChapterCliffhanger}}
+**上一章悬念**（必须回应）：
+{{previousChapterCliffhanger}}
+
+**要求**：在分块内容中适当回应上一章的悬念，不能完全忽略。
+{{/if}}
+
+{{#if previousChunk}}
+**前一分块摘要**：{{previousChunk}}
+{{/if}}
+
+{{#if followingChunk}}
+**后续分块大纲**：{{followingChunk}}
+{{/if}}
+
+{{#if globalContext}}
+**全局上下文**：{{globalContext}}
+{{/if}}
+
+---
+
+### 创作要求
+
+1. **文字流畅优美**：符合文学规范，语言表达准确
+2. **人物刻画立体**：性格鲜明，对话自然
+3. **场景描写生动**：有画面感，营造氛围
+4. **注意衔接**：与前后分块自然连接
+5. **控制篇幅**：字数接近{{targetWords}}字
+6. **保持一致**：文风与整体章节保持统一
+7. **展示而非讲述**：通过行动和对话展现，而非直接说明
+
+---
+
+请直接输出小说内容（分块部分），不要包含章节标题。
+{{/userPrompt}}

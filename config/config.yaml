@@ -1,0 +1,145 @@
+# AI-Novel 配置文件
+
+# LLM配置
+llm:
+  provider: deepseek  # LLM提供商: openai, claude, deepseek
+  model: deepseek-chat  # 模型名称
+  apiKeyEnv: DEEPSEEK_API_KEY  # API密钥环境变量
+  temperature: 0.7  # 默认温度
+  maxTokens: 4000  # 最大token数
+  timeout: 60000  # 超时时间(ms)
+  maxRetries: 3  # 最大重试次数
+
+# 小说配置
+novel:
+  defaultChapterWords: 2000  # 默认章节字数
+  minChapterWords: 1700  # 最小章节字数（严格控制在85%）
+  maxChapterWords: 2300  # 最大章节字数（严格控制在115%）
+  outputDir: output/novels  # 输出目录
+  tempDir: output/temp  # 临时目录
+  # 字数控制策略
+  wordCountControl:
+    enabled: true  # 启用字数控制
+    trimMethod: 'intelligent'  # 裁剪方式: 'intelligent'(智能), 'simple'(简单截断)
+    allowRetry: true  # 允许超出目标时重新生成
+
+# 工作流配置
+workflow:
+  autoSave: true  # 自动保存
+  saveInterval: 300  # 保存间隔(秒)
+  enableUserConfirm: true  # 启用用户确认
+
+# Embedding配置 (用于向量检索)
+embedding:
+  provider: hybrid  # Embedding提供商: ollama, jina, openai, hybrid
+  api_key: ""  # Embedding API Key，建议通过 .env 的 EMBEDDING_API_KEY/JINA_API_KEY/OPENAI_API_KEY 注入
+  fallback_api_key: ""  # 备用Embedding API Key，建议通过 .env 的 JINA_API_KEY/EMBEDDING_API_KEY 注入
+  model: nomic-embed-text  # Embedding模型
+  base_url: http://localhost:11434  # Embedding服务地址 (ollama需要)
+  chunk_size: 500  # 内容分块大小
+  retrieval_k: 3  # 检索top-k
+
+# 向量存储配置
+vector_store:
+  enabled: false  # 启用向量检索
+  persist_dir: ./data/chromadb  # 向量存储持久化目录
+
+# 角色状态追踪配置
+character_state:
+  enabled: true  # 启用角色状态追踪
+
+# 一致性检查配置
+consistency_check:
+  enabled: true  # 启用一致性检查
+  enable_worldview_check: true  # 检查世界观一致性
+  enable_character_check: true  # 检查角色一致性
+  enable_plot_check: true  # 检查情节逻辑
+  enable_logic_check: true  # 检查基础逻辑
+  critical_threshold: 3  # Critical问题数量阈值
+
+# Agent配置
+agents:
+  worldview:
+    temperature: 0.8
+    maxTokens: 2000
+  character:
+    temperature: 0.7
+    maxTokens: 1500
+  chapter:
+    temperature: 0.6
+    maxTokens: 2000
+  scene:
+    temperature: 0.7
+    maxTokens: 1000
+  creative:
+    temperature: 0.8
+    maxTokens: 7000  # 提高以匹配中文字符数 (3000字 × 2.3)
+
+# 智能分块生成配置
+chunked_generation:
+  enabled: false                    # 启用分块生成（默认关闭，测试后开启）
+  strategy: "byScene"              # 分块策略: byScene, byWordCount, byPlotPoint
+  min_chunk_size: 500              # 最小分块大小
+  max_chunk_size: 1500             # 最大分块大小
+  target_chunk_size: 1000          # 目标分块大小
+  retry_times: 3                   # 重试次数
+  max_parallel_chunks: 2           # 最大并行分块数
+
+  merge_options:
+    smoothing: true                # 启用平滑过渡
+    smoothing_length: 100          # 过渡长度
+    preserve_scene_breaks: true    # 保留场景分隔符
+    add_chapter_title: false       # 添加章节标题
+
+  resume:
+    enabled: true                  # 启用断点续传
+    checkpoint_dir: "./checkpoints" # 检查点目录
+
+  progress:
+    enabled: true                  # 启用进度追踪
+    display_interval: 5            # 进度显示间隔（秒）
+
+# Prompt模板配置
+prompt_templates:
+  enabled: true                    # 启用模板系统（已实现并可用）
+  templates_dir: "./src/prompts/templates" # 模板目录
+  cache_enabled: true              # 启用模板缓存
+
+# 三级记忆系统配置
+tiered_memory:
+  enabled: true                    # 启用三级记忆系统
+  l1_max_chapters: 20              # L1：完整章节记忆的最大章节数
+  l2_max_memories: 50             # L2：压缩记忆片段的最大数量
+  compression_enabled: true        # 启用记忆压缩（L1 -> L2）
+  compression_threshold: 10       # 压缩触发阈值（达到多少章时压缩）
+  context_token_budget: 12000     # 上下文Token预算
+
+# 分卷结构配置（Arc结构）
+arc_structure:
+  enabled: true                    # 启用分卷管理
+  strategy: "by_plot"              # 分卷策略: by_plot(按情节), by_volume(按字数), by_milestone(按里程碑)
+  words_per_arc: 60000             # 每卷目标字数
+  chapters_per_arc: 20             # 每卷目标章节数
+  arc_planning:
+    milestones_per_arc: 2          # 每卷里程碑数量
+
+# Token优化配置
+token_optimization:
+  enabled: true                    # 启用Token优化
+  context_selector:
+    enabled: true                  # 启用智能上下文选择
+    max_context_tokens: 12000     # 最大上下文Token数
+    character_context_weight: 0.3  # 角色上下文权重
+    story_context_weight: 0.7     # 故事上下文权重
+    recent_chapters_weight: 0.4   # 近期章节权重
+  incremental_extraction:
+    enabled: true                 # 启用增量提取
+    extraction_threshold: 1000    # 提取阈值
+
+# 规划审核模式配置
+review_mode:
+  enabled: false                   # 默认关闭审核模式
+  auto_open_editor: true          # 自动打开编辑器
+  editor_command: "code"           # 编辑器命令 (code, vim, nano等)
+  save_before_confirm: true       # 确认前自动保存
+  backup_before_edit: true         # 编辑前自动备份

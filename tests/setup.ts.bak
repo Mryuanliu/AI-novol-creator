@@ -1,0 +1,55 @@
+import 'jest-extended';
+
+// 全局测试配置
+jest.setTimeout(30000);
+
+// 测试工具函数
+declare global {
+  var testUtils: {
+    createMockAgent: (overrides?: any) => any;
+    createMockLLMResponse: (content: string) => any;
+    createTestContext: (overrides?: any) => any;
+  };
+}
+
+global.testUtils = {
+  // 创建Mock Agent
+  createMockAgent: (overrides = {}) => ({
+    execute: jest.fn().mockResolvedValue({ success: true }),
+    validateOutput: jest.fn().mockReturnValue(true),
+    ...overrides
+  }),
+  
+  // 创建Mock LLM响应
+  createMockLLMResponse: (content: string) => ({
+    content,
+    usage: { promptTokens: 100, completionTokens: 200 },
+    model: 'deepseek-chat'
+  }),
+  
+  // 创建测试Context
+  createTestContext: (overrides = {}) => ({
+    novelConfig: {
+      name: '测试小说',
+      genre: '玄幻',
+      targetWordCount: 10000
+    },
+    ...overrides
+  })
+};
+
+// Mock LLM客户端
+jest.mock('../src/llm/client', () => {
+  return {
+    LLMClientFactory: {
+      createClient: jest.fn(() => ({
+        generate: jest.fn(),
+        generateStream: jest.fn(),
+        testConnection: jest.fn().mockResolvedValue(true)
+      }))
+    }
+  };
+});
+
+export {};
+
